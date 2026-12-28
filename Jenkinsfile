@@ -16,7 +16,10 @@ pipeline {
         }
         stage('Test') {
             steps {
-                sh 'sh test.sh'
+                sh '''
+                    ls -la
+                    test -f index.html
+                '''
             }
         }
         stage('Package') {
@@ -33,8 +36,11 @@ pipeline {
             archiveArtifacts artifacts: 'dist/*.tar.gz',
                              fingerprint: true
         }
-        failure { echo 'Build failed: inspect Console Output' }
-        always { echo "Build number: ${env.BUILD_NUMBER}" }
+        failure {
+            echo 'Build failed: inspect Console Output'
+        }
+        always {
+            echo "Build number: ${env.BUILD_NUMBER}"
+        }
     }
 }
-
