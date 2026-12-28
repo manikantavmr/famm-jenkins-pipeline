@@ -1,22 +1,40 @@
 pipeline {
     agent any
+    options {
+        skipDefaultCheckout(true)
+        disableConcurrentBuilds()
+    }
+    environment {
+        APP_NAME = 'famm-site'
+    }
     stages {
-        stage('build') {
+        stage('Checkout') {
             steps {
-                echo 'building the application'
-                sh 'pwd; ls -la'
+                deleteDir()
+                checkout scm
             }
         }
         stage('Test') {
             steps {
-                echo 'running sample application'
-                sh 'test 1 -eq 1'
+                sh 'sh test.sh'
+            }
+        }
+        stage('Package') {
+            steps {
+                sh '''
+                    mkdir -p dist
+                    tar -czf dist/$APP_NAME.tar.gz index.html
+                '''
             }
         }
     }
     post {
-        always {
-            echo 'pipeline completed'
+        success {
+            archiveArtifacts artifacts: 'dist/*.tar.gz',
+                             fingerprint: true
         }
+        failure { echo 'Build failed: inspect Console Output' }
+        always { echo "Build number: ${env.BUILD_NUMBER}" }
     }
 }
+
